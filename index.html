@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#E4002B">
+    <title>Telepizza - Gestão de Horas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --telepizza-red: #E4002B;
+            --telepizza-dark: #1a1a1a;
+            --bg-primary: #f5f5f5;
+            --bg-card: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-bottom: 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--telepizza-red), #c4001f);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--telepizza-red);
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+
+        /* Container */
+        .container {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-card.red { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+        .stat-card.blue { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+        .stat-card.green { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+        .stat-card.orange { background: linear-gradient(135deg, #fed7aa, #fdba74); }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            -webkit-appearance: none;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--telepizza-red);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Button */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--telepizza-red);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            background: #c4001f;
+        }
+
+        .btn-secondary {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--telepizza-red);
+            color: var(--telepizza-red);
+        }
+
+        /* Toggle */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+        }
+
+        .toggle {
+            position: relative;
+            width: 50px;
+            height: 28px;
+        }
+
+        .toggle input {
+            display: none;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 28px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        .toggle input:checked + .toggle-slider {
+            background-color: var(--telepizza-red);
+        }
+
+        .toggle input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Turno Item */
+        .turno-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--telepizza-red);
+        }
+
+        .turno-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .turno-date {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .turno-hours {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--info);
+        }
+
+        .turno-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .turno-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: var(--telepizza-red);
+            color: white;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Date Range Picker */
+        .date-range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Page visibility */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Report Table */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .report-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .report-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .report-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Print Styles */
+        @media print {
+            .header, .nav, .btn {
+                display: none;
+            }
+            
+            .card {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .date-range {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🍕 Telepizza</h1>
+        <p>Gestão de Horas e Entregas</p>
+    </div>
+
+    <!-- Alert -->
+    <div class="alert success" id="alert">
+        <span id="alertMessage"></span>
+    </div>
+
+    <!-- Page: Início -->
+    <div class="page active" id="pageInicio">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">⏰</div>
+                    <div class="stat-value" id="statHoras">0h</div>
+                    <div class="stat-label">Horas Este Mês</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value" id="statEntregas">0</div>
+                    <div class="stat-label">Entregas</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-value" id="statDias">0</div>
+                    <div class="stat-label">Dias Trabalhados</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon">💶</div>
+                    <div class="stat-value" id="statValor">0€</div>
+                    <div class="stat-label">Estimativa</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">📊 Turnos Recentes</div>
+                <div id="turnosRecentes"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page: Registrar -->
+    <div class="page" id="pageRegistrar">
+        <div class="container">
+            <div class="card">
+                <div class="card-header">➕ Registrar Turno</div>
+                
+                <div class="form-group">
+                    <label class="form-label">Data</label>
+                    <input type="date" class="form-input" id="inputData">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Período do Dia</label>
+                    <select class="form-select" id="inputPeriodo">
+                        <option value="1">Período 1 (Manhã/Almoço)</option>
+                        <option value="2">Período 2 (Tarde/Noite)</option>
+                        <option value="3">Período 3 (Extra)</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Entrada</label>
+                        <input type="time" class="form-input" id="inputEntrada">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Saída</label>
+                        <input type="time" class="form-input" id="inputSaida">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="toggle-container">
+                        <span class="form-label" style="margin-bottom: 0;">Adicionar Entregas</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="toggleEntregas">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="entregasSection" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Número de Entregas</label>
+                        <input type="number" class="form-input" id="inputNumEntregas" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Valor por Entrega (€)</label>
+                        <input type="number" step="0.01" class="form-input" id="inputValorEntrega" value="2.50">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Observações</label>
+                    <input type="text" class="form-input" id="inputObs" placeholder="Ex: Turno extra, feriado...">
+                </div>
+
+                <button class="btn btn-primary" onclick="salvarTurno()">💾 Salvar Turno</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page: Histórico -->
+    <div class="page" id="pageHistorico">
+        <div class="container">
+            <div class="card">
+                <div class="card-header">📅 Histórico</div>
+                
+                <div class="form-group">
+                    <label class="form-label">Filtrar por Data</label>
+                    <input type="date" class="form-input" id="filtroData" onchange="filtrarHistorico()">
+                </div>
+
+                <div id="listaHistorico"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page: Relatórios -->
+    <div class="page" id="pageRelatorios">
+        <div class="container">
+            <div class="card">
+                <div class="card-header">📊 Gerar Relatório</div>
+                
+                <div class="date-range">
+                    <div class="form-group">
+                        <label class="form-label">Data Inicial</label>
+                        <input type="date" class="form-input" id="relDataInicio">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Data Final</label>
+                        <input type="date" class="form-input" id="relDataFim">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="gerarRelatorio()" style="margin-bottom: 10px;">📄 Gerar Relatório</button>
+                <button class="btn btn-outline" onclick="imprimirRelatorio()">🖨️ Imprimir</button>
+            </div>
+
+            <div class="card" id="relatorioResultado" style="display: none;">
+                <div class="card-header">Resumo do Período</div>
+                <div id="relatorioConteudo"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav">
+        <a class="nav-item active" onclick="showPage('pageInicio')">
+            <svg fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+            <div>Início</div>
+        </a>
+        <a class="nav-item" onclick="showPage('pageRegistrar')">
+            <svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"/></svg>
+            <div>Registrar</div>
+        </a>
+        <a class="nav-item" onclick="showPage('pageHistorico')">
+            <svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"/></svg>
+            <div>Histórico</div>
+        </a>
+        <a class="nav-item" onclick="showPage('pageRelatorios')">
+            <svg fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+            <div>Relatórios</div>
+        </a>
+    </div>
+
+    <script>
+        // Storage
+        const STORAGE_KEY = 'telepizza_turnos';
+        let turnos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+        // Configurações
+        const CONFIG = {
+            valorPorHora: 12.55,
+            baseSalarial: 326.25
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('inputData').valueAsDate = new Date();
+            document.getElementById('relDataInicio').valueAsDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+            document.getElementById('relDataFim').valueAsDate = new Date();
+            
+            atualizarDashboard();
+            renderTurnosRecentes();
+            renderHistorico();
+        });
+
+        // Toggle entregas section
+        document.getElementById('toggleEntregas').addEventListener('change', function() {
+            document.getElementById('entregasSection').style.display = this.checked ? 'block' : 'none';
+        });
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if (pageId === 'pageInicio') {
+                atualizarDashboard();
+                renderTurnosRecentes();
+            } else if (pageId === 'pageHistorico') {
+                renderHistorico();
+            }
+        }
+
+        // Salvar Turno
+        function salvarTurno() {
+            const data = document.getElementById('inputData').value;
+            const periodo = parseInt(document.getElementById('inputPeriodo').value);
+            const entrada = document.getElementById('inputEntrada').value;
+            const saida = document.getElementById('inputSaida').value;
+            const obs = document.getElementById('inputObs').value;
+
+            if (!data || !entrada || !saida) {
+                alert('Por favor, preencha data, entrada e saída!');
+                return;
+            }
+
+            const horasDecimal = calcularHoras(entrada, saida);
+
+            const turno = {
+                id: Date.now(),
+                data: data,
+                periodo: periodo,
+                horaEntrada: entrada,
+                horaSaida: saida,
+                horasDecimal: horasDecimal,
+                observacoes: obs
+            };
+
+            if (document.getElementById('toggleEntregas').checked) {
+                turno.entregas = {
+                    quantidade: parseInt(document.getElementById('inputNumEntregas').value) || 0,
+                    valorPorEntrega: parseFloat(document.getElementById('inputValorEntrega').value) || 2.5
+                };
+            }
+
+            turnos.push(turno);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(turnos));
+
+            showAlert('Turno salvo com sucesso! ✅');
+            limparFormulario();
+            atualizarDashboard();
+        }
+
+        // Calcular horas
+        function calcularHoras(entrada, saida) {
+            const [hE, mE] = entrada.split(':').map(Number);
+            const [hS, mS] = saida.split(':').map(Number);
+            const minutos = (hS * 60 + mS) - (hE * 60 + mE);
+            return Math.round((minutos / 60) * 100) / 100;
+        }
+
+        // Atualizar Dashboard
+        function atualizarDashboard() {
+            const mesAtual = new Date().toISOString().substring(0, 7);
+            const turnosMes = turnos.filter(t => t.data.startsWith(mesAtual));
+
+            const totalHoras = turnosMes.reduce((sum, t) => sum + t.horasDecimal, 0);
+            const totalEntregas = turnosMes.reduce((sum, t) => sum + (t.entregas?.quantidade || 0), 0);
+            const diasUnicos = new Set(turnosMes.map(t => t.data)).size;
+
+            const valorHoras = totalHoras * CONFIG.valorPorHora;
+            const valorEntregas = turnosMes.reduce((sum, t) => {
+                if (t.entregas) {
+                    return sum + (t.entregas.quantidade * t.entregas.valorPorEntrega);
+                }
+                return sum;
+            }, 0);
+            const estimativa = valorHoras + valorEntregas;
+
+            document.getElementById('statHoras').textContent = totalHoras.toFixed(1) + 'h';
+            document.getElementById('statEntregas').textContent = totalEntregas;
+            document.getElementById('statDias').textContent = diasUnicos;
+            document.getElementById('statValor').textContent = estimativa.toFixed(2) + '€';
+        }
+
+        // Render Turnos Recentes
+        function renderTurnosRecentes() {
+            const container = document.getElementById('turnosRecentes');
+            const recentes = [...turnos].reverse().slice(0, 5);
+
+            if (recentes.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Nenhum turno registrado ainda</p></div>';
+                return;
+            }
+
+            container.innerHTML = recentes.map(t => `
+                <div class="turno-item">
+                    <div class="turno-header">
+                        <div>
+                            <span class="turno-date">${formatarData(t.data)}</span>
+                            <span class="turno-badge">P${t.periodo}</span>
+                        </div>
+                        <span class="turno-hours">${t.horasDecimal.toFixed(1)}h</span>
+                    </div>
+                    <div class="turno-details">
+                        <span>⏰ ${t.horaEntrada} - ${t.horaSaida}</span>
+                        <span>📦 ${t.entregas?.quantidade || 0} entregas</span>
+                    </div>
+                    ${t.observacoes ? `<div style="margin-top: 8px; font-size: 12px; color: #666;">📝 ${t.observacoes}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Render Histórico
+        function renderHistorico() {
+            const container = document.getElementById('listaHistorico');
+            const todosTurnos = [...turnos].reverse();
+
+            if (todosTurnos.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Nenhum turno registrado</p></div>';
+                return;
+            }
+
+            container.innerHTML = todosTurnos.map(t => `
+                <div class="turno-item">
+                    <div class="turno-header">
+                        <div>
+                            <span class="turno-date">${formatarData(t.data)}</span>
+                            <span class="turno-badge">Período ${t.periodo}</span>
+                        </div>
+                        <span class="turno-hours">${t.horasDecimal.toFixed(2)}h</span>
+                    </div>
+                    <div class="turno-details">
+                        <span>⏰ ${t.horaEntrada} às ${t.horaSaida}</span>
+                        <span>📦 ${t.entregas?.quantidade || 0} entregas</span>
+                        ${t.entregas ? `<span>💰 ${(t.entregas.quantidade * t.entregas.valorPorEntrega).toFixed(2)}€</span>` : ''}
+                    </div>
+                    ${t.observacoes ? `<div style="margin-top: 8px; font-size: 12px; color: #666;">📝 ${t.observacoes}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Filtrar Histórico
+        function filtrarHistorico() {
+            const dataFiltro = document.getElementById('filtroData').value;
+            const container = document.getElementById('listaHistorico');
+
+            if (!dataFiltro) {
+                renderHistorico();
+                return;
+            }
+
+            const turnosFiltrados = turnos.filter(t => t.data === dataFiltro).reverse();
+
+            if (turnosFiltrados.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Nenhum turno nesta data</p></div>';
+                return;
+            }
+
+            container.innerHTML = turnosFiltrados.map(t => `
+                <div class="turno-item">
+                    <div class="turno-header">
+                        <div>
+                            <span class="turno-date">${formatarData(t.data)}</span>
+                            <span class="turno-badge">Período ${t.periodo}</span>
+                        </div>
+                        <span class="turno-hours">${t.horasDecimal.toFixed(2)}h</span>
+                    </div>
+                    <div class="turno-details">
+                        <span>⏰ ${t.horaEntrada} às ${t.horaSaida}</span>
+                        <span>📦 ${t.entregas?.quantidade || 0} entregas</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Gerar Relatório
+        function gerarRelatorio() {
+            const dataInicio = document.getElementById('relDataInicio').value;
+            const dataFim = document.getElementById('relDataFim').value;
+
+            if (!dataInicio || !dataFim) {
+                alert('Selecione data inicial e final!');
+                return;
+            }
+
+            const turnosPeriodo = turnos.filter(t => t.data >= dataInicio && t.data <= dataFim);
+
+            if (turnosPeriodo.length === 0) {
+                alert('Nenhum turno encontrado neste período!');
+                return;
+            }
+
+            const totalHoras = turnosPeriodo.reduce((sum, t) => sum + t.horasDecimal, 0);
+            const totalEntregas = turnosPeriodo.reduce((sum, t) => sum + (t.entregas?.quantidade || 0), 0);
+            const diasTrabalhados = new Set(turnosPeriodo.map(t => t.data)).size;
+
+            const valorHoras = totalHoras * CONFIG.valorPorHora;
+            const valorEntregas = turnosPeriodo.reduce((sum, t) => {
+                if (t.entregas) return sum + (t.entregas.quantidade * t.entregas.valorPorEntrega);
+                return sum;
+            }, 0);
+
+            const valorBruto = valorHoras + valorEntregas;
+            const tsu = valorBruto * 0.11;
+            const valorLiquido = valorBruto - tsu;
+
+            const html = `
+                <div style="margin-bottom: 20px;">
+                    <strong>Período:</strong> ${formatarData(dataInicio)} até ${formatarData(dataFim)}
+                </div>
+
+                <table class="report-table">
+                    <tr>
+                        <th>Indicador</th>
+                        <th style="text-align: right;">Valor</th>
+                    </tr>
+                    <tr>
+                        <td>📅 Dias Trabalhados</td>
+                        <td style="text-align: right;"><strong>${diasTrabalhados}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>⏰ Total de Horas</td>
+                        <td style="text-align: right;"><strong>${totalHoras.toFixed(2)}h</strong></td>
+                    </tr>
+                    <tr>
+                        <td>📦 Total de Entregas</td>
+                        <td style="text-align: right;"><strong>${totalEntregas}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>💰 Valor das Horas</td>
+                        <td style="text-align: right;">${valorHoras.toFixed(2)}€</td>
+                    </tr>
+                    <tr>
+                        <td>📦 Valor das Entregas</td>
+                        <td style="text-align: right;">${valorEntregas.toFixed(2)}€</td>
+                    </tr>
+                    <tr style="background: #f0f9ff;">
+                        <td><strong>💶 Valor Bruto</strong></td>
+                        <td style="text-align: right;"><strong>${valorBruto.toFixed(2)}€</strong></td>
+                    </tr>
+                    <tr>
+                        <td>📉 TSU (11%)</td>
+                        <td style="text-align: right; color: #dc2626;">-${tsu.toFixed(2)}€</td>
+                    </tr>
+                    <tr style="background: #dcfce7;">
+                        <td><strong>✅ Valor Líquido</strong></td>
+                        <td style="text-align: right;"><strong style="color: #16a34a;">${valorLiquido.toFixed(2)}€</strong></td>
+                    </tr>
+                </table>
+
+                <div style="margin-top: 20px; padding: 15px; background: #fef3c7; border-radius: 8px; font-size: 13px;">
+                    <strong>📊 Detalhes:</strong> ${turnosPeriodo.length} turnos registrados • 
+                    Média: ${(totalHoras / diasTrabalhados).toFixed(1)}h/dia
+                </div>
+            `;
+
+            document.getElementById('relatorioConteudo').innerHTML = html;
+            document.getElementById('relatorioResultado').style.display = 'block';
+        }
+
+        // Imprimir Relatório
+        function imprimirRelatorio() {
+            window.print();
+        }
+
+        // Helpers
+        function formatarData(data) {
+            const [y, m, d] = data.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function limparFormulario() {
+            document.getElementById('inputData').valueAsDate = new Date();
+            document.getElementById('inputPeriodo').value = '1';
+            document.getElementById('inputEntrada').value = '';
+            document.getElementById('inputSaida').value = '';
+            document.getElementById('inputObs').value = '';
+            document.getElementById('toggleEntregas').checked = false;
+            document.getElementById('entregasSection').style.display = 'none';
+            document.getElementById('inputNumEntregas').value = '0';
+        }
+
+        function showAlert(message) {
+            const alert = document.getElementById('alert');
+            document.getElementById('alertMessage').textContent = message;
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>
